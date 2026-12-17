@@ -25,11 +25,11 @@ jobs:
           cache: 'npm'
           cache-dependency-path: web/package-lock.json
 
-      - name: Set up Java 17
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Accept Android SDK licenses
         run: |
@@ -63,6 +63,19 @@ jobs:
           npm run build
           npm test
 
+      - name: Generate debug keystore
+        run: |
+          rm -f debug.keystore
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Run Android Robolectric unit tests
         run: |
           chmod +x gradlew
@@ -93,19 +106,6 @@ jobs:
             if (hashes[0] !== hashes[1]) throw new Error("WASM checksum mismatch between web/public and Android assets");
             if (!fs.existsSync("app/src/main/assets/www/index.html")) throw new Error("Missing app/src/main/assets/www/index.html");
           '
-
-      - name: Generate debug keystore
-        run: |
-          rm -f debug.keystore
-          keytool -genkeypair -v \
-            -keystore debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Build Debug APK
         run: |
